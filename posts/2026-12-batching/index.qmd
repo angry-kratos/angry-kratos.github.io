@@ -103,7 +103,7 @@ Every request in the batch is at a different position in its own text. So a deco
 pos = cache.lengths[:hi]                        # each row's own position
 x = wte(tokens) + wpe(pos)                      # position embedding per row
 
-K[rows, :, pos] = k[:, :, 0]                    # write new k at column lengths[b] of row b
+K[rows, :, pos] = k[:, :, 0]                    # new k goes to column lengths[b]
 V[rows, :, pos] = v[:, :, 0]
 
 hidden = cols[:max_len][None, :] > pos[:, None] # per row: columns past its own length
