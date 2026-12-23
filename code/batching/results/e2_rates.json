@@ -1,0 +1,24 @@
+{
+ "rule": "round(frac x mean continuous saturation req/s over seeds) to whole req/s",
+ "continuous_saturation_req_per_s": [
+  35.90173817988071,
+  34.41705930147041,
+  34.683990659943326
+ ],
+ "mean": 35.00092938043148,
+ "fracs": [
+  0.3,
+  0.6,
+  0.9
+ ],
+ "exact": [
+  10.500278814129443,
+  21.000557628258886,
+  31.500836442388334
+ ],
+ "rates": [
+  11.0,
+  21.0,
+  32.0
+ ]
+}

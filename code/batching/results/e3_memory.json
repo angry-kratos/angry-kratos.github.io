@@ -1,0 +1,928 @@
+{
+ "per_run": {
+  "rate11_continuous_B32_s0": {
+   "scheduler": "continuous",
+   "rate": 11.0,
+   "seed": 0,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 216.1851366577949,
+   "mean_live_len_share_of_T_max": 0.21111829751737785,
+   "peak_max_live_len": 749,
+   "busy_s": 138.71558050438762,
+   "span_s": 138.7298834095361,
+   "live": {
+    "frac_mean_busy": 0.05395857786101053,
+    "frac_mean_span": 0.05395301478835362,
+    "frac_peak": 0.20196533203125,
+    "bytes_peak": 487931904,
+    "bytes_mean_busy": 130359559.0790868
+   },
+   "held": {
+    "frac_mean_busy": 0.05395857786101053,
+    "frac_mean_span": 0.05395301478835362,
+    "frac_peak": 0.20196533203125,
+    "bytes_peak": 487931904,
+    "bytes_mean_busy": 130359559.0790868
+   },
+   "dense": {
+    "frac_mean_busy": 0.10381805163087622,
+    "frac_mean_span": 0.10380734809888525,
+    "frac_peak": 0.45648193359375,
+    "bytes_peak": 1102823424,
+    "bytes_mean_busy": 250816014.2750922
+   },
+   "workspace_peak_bytes": 78394368
+  },
+  "rate11_continuous_B32_s1": {
+   "scheduler": "continuous",
+   "rate": 11.0,
+   "seed": 1,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 215.9847433742376,
+   "mean_live_len_share_of_T_max": 0.21092260095140392,
+   "peak_max_live_len": 706,
+   "busy_s": 144.25625800341368,
+   "span_s": 144.25625800341368,
+   "live": {
+    "frac_mean_busy": 0.0545947171926292,
+    "frac_mean_span": 0.0545947171926292,
+    "frac_peak": 0.139129638671875,
+    "bytes_peak": 336125952,
+    "bytes_mean_busy": 131896420.24315013
+   },
+   "held": {
+    "frac_mean_busy": 0.0545947171926292,
+    "frac_mean_span": 0.0545947171926292,
+    "frac_peak": 0.139129638671875,
+    "bytes_peak": 336125952,
+    "bytes_mean_busy": 131896420.24315013
+   },
+   "dense": {
+    "frac_mean_busy": 0.10688175005036225,
+    "frac_mean_span": 0.10688175005036225,
+    "frac_peak": 0.3341064453125,
+    "bytes_peak": 807174144,
+    "bytes_mean_busy": 258217661.81562313
+   },
+   "workspace_peak_bytes": 53487616
+  },
+  "rate11_continuous_B32_s2": {
+   "scheduler": "continuous",
+   "rate": 11.0,
+   "seed": 2,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 218.07797186558508,
+   "mean_live_len_share_of_T_max": 0.21296676939998543,
+   "peak_max_live_len": 895,
+   "busy_s": 139.78427719324827,
+   "span_s": 139.7842771932483,
+   "live": {
+    "frac_mean_busy": 0.05657860879800797,
+    "frac_mean_span": 0.05657860879800796,
+    "frac_peak": 0.15386962890625,
+    "bytes_peak": 371736576,
+    "bytes_mean_busy": 136689341.87284994
+   },
+   "held": {
+    "frac_mean_busy": 0.05657860879800797,
+    "frac_mean_span": 0.05657860879800796,
+    "frac_peak": 0.15386962890625,
+    "bytes_peak": 371736576,
+    "bytes_mean_busy": 136689341.87284994
+   },
+   "dense": {
+    "frac_mean_busy": 0.11565006572174644,
+    "frac_mean_span": 0.11565006572174642,
+    "frac_peak": 0.545166015625,
+    "bytes_peak": 1317076992,
+    "bytes_mean_busy": 279401203.1560228
+   },
+   "workspace_peak_bytes": 53487616
+  },
+  "rate11_static_B32_s0": {
+   "scheduler": "static",
+   "rate": 11.0,
+   "seed": 0,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 200.81092003590197,
+   "mean_live_len_share_of_T_max": 0.19610441409756052,
+   "peak_max_live_len": 749,
+   "busy_s": 140.65990276262164,
+   "span_s": 140.65990276262167,
+   "live": {
+    "frac_mean_busy": 0.054089595129855325,
+    "frac_mean_span": 0.05408959512985532,
+    "frac_peak": 0.172821044921875,
+    "bytes_peak": 417521664,
+    "bytes_mean_busy": 130676086.20184284
+   },
+   "held": {
+    "frac_mean_busy": 0.27232245561574375,
+    "frac_mean_span": 0.2723224556157437,
+    "frac_peak": 0.625,
+    "bytes_peak": 1509949440,
+    "bytes_mean_busy": 657909022.9702674
+   },
+   "dense": {
+    "frac_mean_busy": 0.09406905130835116,
+    "frac_mean_span": 0.09406905130835115,
+    "frac_peak": 0.4013671875,
+    "bytes_peak": 969670656,
+    "bytes_mean_busy": 227263218.15100178
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "rate11_static_B32_s1": {
+   "scheduler": "static",
+   "rate": 11.0,
+   "seed": 1,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 200.6813008223645,
+   "mean_live_len_share_of_T_max": 0.19597783283434034,
+   "peak_max_live_len": 706,
+   "busy_s": 146.56840917095542,
+   "span_s": 146.56840917095542,
+   "live": {
+    "frac_mean_busy": 0.05542847044985162,
+    "frac_mean_span": 0.05542847044985162,
+    "frac_peak": 0.1680908203125,
+    "bytes_peak": 406093824,
+    "bytes_mean_busy": 133910700.665296
+   },
+   "held": {
+    "frac_mean_busy": 0.2679123313378886,
+    "frac_mean_span": 0.2679123313378886,
+    "frac_peak": 0.629425048828125,
+    "bytes_peak": 1520640000,
+    "bytes_mean_busy": 647254519.476383
+   },
+   "dense": {
+    "frac_mean_busy": 0.0997107954636868,
+    "frac_mean_span": 0.0997107954636868,
+    "frac_peak": 0.4033203125,
+    "bytes_peak": 974389248,
+    "bytes_mean_busy": 240893215.63575748
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "rate11_static_B32_s2": {
+   "scheduler": "static",
+   "rate": 11.0,
+   "seed": 2,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 201.73992903418076,
+   "mean_live_len_share_of_T_max": 0.19701164944744215,
+   "peak_max_live_len": 895,
+   "busy_s": 142.425478246063,
+   "span_s": 142.42547824606302,
+   "live": {
+    "frac_mean_busy": 0.0563810168091009,
+    "frac_mean_span": 0.05638101680910089,
+    "frac_peak": 0.163970947265625,
+    "bytes_peak": 396140544,
+    "bytes_mean_busy": 136211975.612052
+   },
+   "held": {
+    "frac_mean_busy": 0.2558864778555508,
+    "frac_mean_span": 0.25588647785555074,
+    "frac_peak": 0.614410400390625,
+    "bytes_peak": 1484365824,
+    "bytes_mean_busy": 618201030.3064982
+   },
+   "dense": {
+    "frac_mean_busy": 0.10411796335392907,
+    "frac_mean_span": 0.10411796335392906,
+    "frac_peak": 0.408203125,
+    "bytes_peak": 986185728,
+    "bytes_mean_busy": 251540576.73632917
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "rate21_continuous_B32_s0": {
+   "scheduler": "continuous",
+   "rate": 21.0,
+   "seed": 0,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 216.18583244724692,
+   "mean_live_len_share_of_T_max": 0.21111897699926457,
+   "peak_max_live_len": 749,
+   "busy_s": 74.1161269582808,
+   "span_s": 74.11612695828079,
+   "live": {
+    "frac_mean_busy": 0.10936658151826824,
+    "frac_mean_span": 0.10936658151826827,
+    "frac_peak": 0.24127197265625,
+    "bytes_peak": 582893568,
+    "bytes_mean_busy": 264220813.62915757
+   },
+   "held": {
+    "frac_mean_busy": 0.10936658151826824,
+    "frac_mean_span": 0.10936658151826827,
+    "frac_peak": 0.24127197265625,
+    "bytes_peak": 582893568,
+    "bytes_mean_busy": 264220813.62915757
+   },
+   "dense": {
+    "frac_mean_busy": 0.24128900951632481,
+    "frac_mean_span": 0.24128900951632487,
+    "frac_peak": 0.6162109375,
+    "bytes_peak": 1488715776,
+    "bytes_mean_busy": 582934727.6757269
+   },
+   "workspace_peak_bytes": 78394368
+  },
+  "rate21_continuous_B32_s1": {
+   "scheduler": "continuous",
+   "rate": 21.0,
+   "seed": 1,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 216.05266143823732,
+   "mean_live_len_share_of_T_max": 0.21098892718577864,
+   "peak_max_live_len": 706,
+   "busy_s": 76.98688235878944,
+   "span_s": 76.98688235878944,
+   "live": {
+    "frac_mean_busy": 0.1105308485486276,
+    "frac_mean_span": 0.1105308485486276,
+    "frac_peak": 0.2325439453125,
+    "bytes_peak": 561807360,
+    "bytes_mean_busy": 267033588.5899601
+   },
+   "held": {
+    "frac_mean_busy": 0.1105308485486276,
+    "frac_mean_span": 0.1105308485486276,
+    "frac_peak": 0.2325439453125,
+    "bytes_peak": 561807360,
+    "bytes_mean_busy": 267033588.5899601
+   },
+   "dense": {
+    "frac_mean_busy": 0.24722310548942736,
+    "frac_mean_span": 0.24722310548942736,
+    "frac_peak": 0.5859375,
+    "bytes_peak": 1415577600,
+    "bytes_mean_busy": 597271023.5021148
+   },
+   "workspace_peak_bytes": 53487616
+  },
+  "rate21_continuous_B32_s2": {
+   "scheduler": "continuous",
+   "rate": 21.0,
+   "seed": 2,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 217.7887987524801,
+   "mean_live_len_share_of_T_max": 0.21268437378171884,
+   "peak_max_live_len": 895,
+   "busy_s": 74.65501441434026,
+   "span_s": 74.65501441434026,
+   "live": {
+    "frac_mean_busy": 0.11284549214054185,
+    "frac_mean_span": 0.11284549214054185,
+    "frac_peak": 0.2215576171875,
+    "bytes_peak": 535265280,
+    "bytes_mean_busy": 272625580.2626169
+   },
+   "held": {
+    "frac_mean_busy": 0.11284549214054185,
+    "frac_mean_span": 0.11284549214054185,
+    "frac_peak": 0.2215576171875,
+    "bytes_peak": 535265280,
+    "bytes_mean_busy": 272625580.2626169
+   },
+   "dense": {
+    "frac_mean_busy": 0.2637804388526804,
+    "frac_mean_span": 0.2637804388526804,
+    "frac_peak": 0.6904296875,
+    "bytes_peak": 1668022272,
+    "bytes_mean_busy": 637272201.4856944
+   },
+   "workspace_peak_bytes": 53487616
+  },
+  "rate21_static_B32_s0": {
+   "scheduler": "static",
+   "rate": 21.0,
+   "seed": 0,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 198.73860721534555,
+   "mean_live_len_share_of_T_max": 0.1940806711087359,
+   "peak_max_live_len": 749,
+   "busy_s": 122.97202770411968,
+   "span_s": 122.97202770411967,
+   "live": {
+    "frac_mean_busy": 0.061908220608082445,
+    "frac_mean_span": 0.06190822060808245,
+    "frac_peak": 0.181549072265625,
+    "bytes_peak": 438607872,
+    "bytes_mean_busy": 149565252.86171287
+   },
+   "held": {
+    "frac_mean_busy": 0.31420072177087677,
+    "frac_mean_span": 0.31420072177087677,
+    "frac_peak": 0.630584716796875,
+    "bytes_peak": 1523441664,
+    "bytes_mean_busy": 759083526.2168499
+   },
+   "dense": {
+    "frac_mean_busy": 0.11086552530606782,
+    "frac_mean_span": 0.11086552530606783,
+    "frac_peak": 0.4111328125,
+    "bytes_peak": 993263616,
+    "bytes_mean_busy": 267842140.5619247
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "rate21_static_B32_s1": {
+   "scheduler": "static",
+   "rate": 21.0,
+   "seed": 1,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 198.41262604254345,
+   "mean_live_len_share_of_T_max": 0.19376233011967134,
+   "peak_max_live_len": 706,
+   "busy_s": 128.55207146704197,
+   "span_s": 128.55207146704197,
+   "live": {
+    "frac_mean_busy": 0.0626913396823057,
+    "frac_mean_span": 0.0626913396823057,
+    "frac_peak": 0.16839599609375,
+    "bytes_peak": 406831104,
+    "bytes_mean_busy": 151457205.19383562
+   },
+   "held": {
+    "frac_mean_busy": 0.30955964597669267,
+    "frac_mean_span": 0.30955964597669267,
+    "frac_peak": 0.63616943359375,
+    "bytes_peak": 1536933888,
+    "bytes_mean_busy": 747871062.5425686
+   },
+   "dense": {
+    "frac_mean_busy": 0.11716751778643475,
+    "frac_mean_span": 0.11716751778643475,
+    "frac_peak": 0.419921875,
+    "bytes_peak": 1014497280,
+    "bytes_mean_busy": 283067244.58850753
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "rate21_static_B32_s2": {
+   "scheduler": "static",
+   "rate": 21.0,
+   "seed": 2,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 199.33779707309318,
+   "mean_live_len_share_of_T_max": 0.19466581745419256,
+   "peak_max_live_len": 895,
+   "busy_s": 123.16263167187572,
+   "span_s": 123.16263167187572,
+   "live": {
+    "frac_mean_busy": 0.06427301536743564,
+    "frac_mean_span": 0.06427301536743564,
+    "frac_peak": 0.169158935546875,
+    "bytes_peak": 408674304,
+    "bytes_mean_busy": 155278405.69787335
+   },
+   "held": {
+    "frac_mean_busy": 0.3081014115221643,
+    "frac_mean_span": 0.3081014115221643,
+    "frac_peak": 0.617462158203125,
+    "bytes_peak": 1491738624,
+    "bytes_mean_busy": 744348086.0657625
+   },
+   "dense": {
+    "frac_mean_busy": 0.12101155693659298,
+    "frac_mean_span": 0.12101155693659298,
+    "frac_peak": 0.40625,
+    "bytes_peak": 981467136,
+    "bytes_mean_busy": 292354132.2078987
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "rate32_continuous_B32_s0": {
+   "scheduler": "continuous",
+   "rate": 32.0,
+   "seed": 0,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 216.16695731723547,
+   "mean_live_len_share_of_T_max": 0.21110054425511277,
+   "peak_max_live_len": 749,
+   "busy_s": 49.67102513834834,
+   "span_s": 49.67102513834834,
+   "live": {
+    "frac_mean_busy": 0.17028850884621577,
+    "frac_mean_span": 0.17028850884621577,
+    "frac_peak": 0.261444091796875,
+    "bytes_peak": 631627776,
+    "bytes_mean_busy": 411403261.7132457
+   },
+   "held": {
+    "frac_mean_busy": 0.17028850884621577,
+    "frac_mean_span": 0.17028850884621577,
+    "frac_peak": 0.261444091796875,
+    "bytes_peak": 631627776,
+    "bytes_mean_busy": 411403261.7132457
+   },
+   "dense": {
+    "frac_mean_busy": 0.3983762488580134,
+    "frac_mean_span": 0.3983762488580134,
+    "frac_peak": 0.7314453125,
+    "bytes_peak": 1767112704,
+    "bytes_mean_busy": 962444790.1959329
+   },
+   "workspace_peak_bytes": 78394368
+  },
+  "rate32_continuous_B32_s1": {
+   "scheduler": "continuous",
+   "rate": 32.0,
+   "seed": 1,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 215.8009782181512,
+   "mean_live_len_share_of_T_max": 0.21074314279116327,
+   "peak_max_live_len": 706,
+   "busy_s": 51.54145560786128,
+   "span_s": 51.54145560786127,
+   "live": {
+    "frac_mean_busy": 0.17098695129030178,
+    "frac_mean_span": 0.1709869512903018,
+    "frac_peak": 0.29193115234375,
+    "bytes_peak": 705282048,
+    "bytes_mean_busy": 413090642.1569575
+   },
+   "held": {
+    "frac_mean_busy": 0.17098695129030178,
+    "frac_mean_span": 0.1709869512903018,
+    "frac_peak": 0.29193115234375,
+    "bytes_peak": 705282048,
+    "bytes_mean_busy": 413090642.1569575
+   },
+   "dense": {
+    "frac_mean_busy": 0.403004649858145,
+    "frac_mean_span": 0.40300464985814505,
+    "frac_peak": 0.6669921875,
+    "bytes_peak": 1611399168,
+    "bytes_mean_busy": 973626632.5931234
+   },
+   "workspace_peak_bytes": 78394368
+  },
+  "rate32_continuous_B32_s2": {
+   "scheduler": "continuous",
+   "rate": 32.0,
+   "seed": 2,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 217.6974938651813,
+   "mean_live_len_share_of_T_max": 0.2125952088527161,
+   "peak_max_live_len": 895,
+   "busy_s": 50.06076603755355,
+   "span_s": 50.06076603755354,
+   "live": {
+    "frac_mean_busy": 0.17578518151555572,
+    "frac_mean_span": 0.17578518151555575,
+    "frac_peak": 0.263824462890625,
+    "bytes_peak": 637378560,
+    "bytes_mean_busy": 424682778.22353876
+   },
+   "held": {
+    "frac_mean_busy": 0.17578518151555572,
+    "frac_mean_span": 0.17578518151555575,
+    "frac_peak": 0.263824462890625,
+    "bytes_peak": 637378560,
+    "bytes_mean_busy": 424682778.22353876
+   },
+   "dense": {
+    "frac_mean_busy": 0.4435938906039849,
+    "frac_mean_span": 0.44359389060398496,
+    "frac_peak": 0.810546875,
+    "bytes_peak": 1958215680,
+    "bytes_mean_busy": 1071686954.7278533
+   },
+   "workspace_peak_bytes": 78394368
+  },
+  "rate32_static_B32_s0": {
+   "scheduler": "static",
+   "rate": 32.0,
+   "seed": 0,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 198.47322676147905,
+   "mean_live_len_share_of_T_max": 0.1938215105092569,
+   "peak_max_live_len": 749,
+   "busy_s": 123.43283220008016,
+   "span_s": 123.43283220008016,
+   "live": {
+    "frac_mean_busy": 0.06168962090729704,
+    "frac_mean_span": 0.06168962090729704,
+    "frac_peak": 0.176300048828125,
+    "bytes_peak": 425926656,
+    "bytes_mean_busy": 149037133.66845673
+   },
+   "held": {
+    "frac_mean_busy": 0.3142664587455813,
+    "frac_mean_span": 0.3142664587455813,
+    "frac_peak": 0.6268310546875,
+    "bytes_peak": 1514373120,
+    "bytes_mean_busy": 759242341.4298778
+   },
+   "dense": {
+    "frac_mean_busy": 0.11070208123393756,
+    "frac_mean_span": 0.11070208123393756,
+    "frac_peak": 0.4111328125,
+    "bytes_peak": 993263616,
+    "bytes_mean_busy": 267447272.90562963
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "rate32_static_B32_s1": {
+   "scheduler": "static",
+   "rate": 32.0,
+   "seed": 1,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 198.44516323427058,
+   "mean_live_len_share_of_T_max": 0.19379410472096736,
+   "peak_max_live_len": 706,
+   "busy_s": 125.13013638183475,
+   "span_s": 125.13013638183475,
+   "live": {
+    "frac_mean_busy": 0.06447131481129292,
+    "frac_mean_span": 0.06447131481129292,
+    "frac_peak": 0.1607666015625,
+    "bytes_peak": 388399104,
+    "bytes_mean_busy": 155757481.11260074
+   },
+   "held": {
+    "frac_mean_busy": 0.31574960146014897,
+    "frac_mean_span": 0.31574960146014897,
+    "frac_peak": 0.62353515625,
+    "bytes_peak": 1506410496,
+    "bytes_mean_busy": 762825494.2479602
+   },
+   "dense": {
+    "frac_mean_busy": 0.12065630140637688,
+    "frac_mean_span": 0.12065630140637688,
+    "frac_peak": 0.4013671875,
+    "bytes_peak": 969670656,
+    "bytes_mean_busy": 291495863.585648
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "rate32_static_B32_s2": {
+   "scheduler": "static",
+   "rate": 32.0,
+   "seed": 2,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 199.57409425326867,
+   "mean_live_len_share_of_T_max": 0.19489657641920768,
+   "peak_max_live_len": 895,
+   "busy_s": 120.0397729165852,
+   "span_s": 120.0397729165852,
+   "live": {
+    "frac_mean_busy": 0.065866161733771,
+    "frac_mean_span": 0.065866161733771,
+    "frac_peak": 0.159942626953125,
+    "bytes_peak": 386408448,
+    "bytes_mean_busy": 159127318.43977112
+   },
+   "held": {
+    "frac_mean_busy": 0.310877788773966,
+    "frac_mean_span": 0.310877788773966,
+    "frac_peak": 0.62310791015625,
+    "bytes_peak": 1505378304,
+    "bytes_mean_busy": 751055588.9083011
+   },
+   "dense": {
+    "frac_mean_busy": 0.1240540170812432,
+    "frac_mean_span": 0.1240540170812432,
+    "frac_peak": 0.40234375,
+    "bytes_peak": 972029952,
+    "bytes_mean_busy": 299704469.79451776
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "sat_batch_of_one_s0": {
+   "scheduler": "batch_of_one",
+   "rate": null,
+   "seed": 0,
+   "reserved_bytes": 75497472,
+   "measured_alloc_bytes": 75497472,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 213.52167690287024,
+   "mean_live_len_share_of_T_max": 0.20851726260045922,
+   "peak_max_live_len": 658,
+   "busy_s": 191.45697771012783,
+   "span_s": 191.45697771012783,
+   "live": {
+    "frac_mean_busy": 0.20851726260045922,
+    "frac_mean_span": 0.20851726260045922,
+    "frac_peak": 0.642578125,
+    "bytes_peak": 48513024,
+    "bytes_mean_busy": 15742526.194694817
+   },
+   "held": {
+    "frac_mean_busy": 0.20851726260045922,
+    "frac_mean_span": 0.20851726260045922,
+    "frac_peak": 0.642578125,
+    "bytes_peak": 48513024,
+    "bytes_mean_busy": 15742526.194694817
+   },
+   "dense": {
+    "frac_mean_busy": 0.20851726260045922,
+    "frac_mean_span": 0.20851726260045922,
+    "frac_peak": 0.642578125,
+    "bytes_peak": 48513024,
+    "bytes_mean_busy": 15742526.194694817
+   },
+   "workspace_peak_bytes": 28056576
+  },
+  "sat_continuous_B32_s0": {
+   "scheduler": "continuous",
+   "rate": null,
+   "seed": 0,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 216.08653382251174,
+   "mean_live_len_share_of_T_max": 0.21102200568604662,
+   "peak_max_live_len": 749,
+   "busy_s": 41.78070689737797,
+   "span_s": 41.78070689737797,
+   "live": {
+    "frac_mean_busy": 0.20082967174747865,
+    "frac_mean_span": 0.20082967174747865,
+    "frac_peak": 0.270263671875,
+    "bytes_peak": 652935168,
+    "bytes_mean_busy": 485188240.62478274
+   },
+   "held": {
+    "frac_mean_busy": 0.20082967174747865,
+    "frac_mean_span": 0.20082967174747865,
+    "frac_peak": 0.270263671875,
+    "bytes_peak": 652935168,
+    "bytes_mean_busy": 485188240.62478274
+   },
+   "dense": {
+    "frac_mean_busy": 0.47419684117296457,
+    "frac_mean_span": 0.47419684117296457,
+    "frac_peak": 0.7314453125,
+    "bytes_peak": 1767112704,
+    "bytes_mean_busy": 1145621207.6462188
+   },
+   "workspace_peak_bytes": 375776768
+  },
+  "sat_continuous_B32_s1": {
+   "scheduler": "continuous",
+   "rate": null,
+   "seed": 1,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 215.34979045271956,
+   "mean_live_len_share_of_T_max": 0.21030252973898395,
+   "peak_max_live_len": 706,
+   "busy_s": 43.58303790166974,
+   "span_s": 43.58303790166974,
+   "live": {
+    "frac_mean_busy": 0.20103752083509546,
+    "frac_mean_span": 0.20103752083509546,
+    "frac_peak": 0.292572021484375,
+    "bytes_peak": 706830336,
+    "bytes_mean_busy": 485690387.20630515
+   },
+   "held": {
+    "frac_mean_busy": 0.20103752083509546,
+    "frac_mean_span": 0.20103752083509546,
+    "frac_peak": 0.292572021484375,
+    "bytes_peak": 706830336,
+    "bytes_mean_busy": 485690387.20630515
+   },
+   "dense": {
+    "frac_mean_busy": 0.486880437946006,
+    "frac_mean_span": 0.486880437946006,
+    "frac_peak": 0.689453125,
+    "bytes_peak": 1665662976,
+    "bytes_mean_busy": 1176263751.3976424
+   },
+   "workspace_peak_bytes": 673541632
+  },
+  "sat_continuous_B32_s2": {
+   "scheduler": "continuous",
+   "rate": null,
+   "seed": 2,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 217.31001317585955,
+   "mean_live_len_share_of_T_max": 0.21221680974205034,
+   "peak_max_live_len": 895,
+   "busy_s": 43.247618611902,
+   "span_s": 43.247618611902,
+   "live": {
+    "frac_mean_busy": 0.2048267719924346,
+    "frac_mean_span": 0.2048267719924346,
+    "frac_peak": 0.27276611328125,
+    "bytes_peak": 658980864,
+    "bytes_mean_busy": 494844911.4671749
+   },
+   "held": {
+    "frac_mean_busy": 0.2048267719924346,
+    "frac_mean_span": 0.2048267719924346,
+    "frac_peak": 0.27276611328125,
+    "bytes_peak": 658980864,
+    "bytes_mean_busy": 494844911.4671749
+   },
+   "dense": {
+    "frac_mean_busy": 0.5307818276480724,
+    "frac_mean_span": 0.5307818276480724,
+    "frac_peak": 0.8740234375,
+    "bytes_peak": 2111569920,
+    "bytes_mean_busy": 1282325957.4710133
+   },
+   "workspace_peak_bytes": 631661056
+  },
+  "sat_static_B32_s0": {
+   "scheduler": "static",
+   "rate": null,
+   "seed": 0,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 198.40986887386222,
+   "mean_live_len_share_of_T_max": 0.19375963757213108,
+   "peak_max_live_len": 749,
+   "busy_s": 119.4799837693572,
+   "span_s": 119.4799837693572,
+   "live": {
+    "frac_mean_busy": 0.06270400812603469,
+    "frac_mean_span": 0.06270400812603469,
+    "frac_peak": 0.18023681640625,
+    "bytes_peak": 435437568,
+    "bytes_mean_busy": 151487811.12905845
+   },
+   "held": {
+    "frac_mean_busy": 0.31848413841626944,
+    "frac_mean_span": 0.31848413841626944,
+    "frac_peak": 0.62835693359375,
+    "bytes_peak": 1518059520,
+    "bytes_mean_busy": 769431914.3208456
+   },
+   "dense": {
+    "frac_mean_busy": 0.11273907298330364,
+    "frac_mean_span": 0.11273907298330364,
+    "frac_peak": 0.4111328125,
+    "bytes_peak": 993263616,
+    "bytes_mean_busy": 272368480.18761355
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "sat_static_B32_s1": {
+   "scheduler": "static",
+   "rate": null,
+   "seed": 1,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 198.0448473583831,
+   "mean_live_len_share_of_T_max": 0.193403171248421,
+   "peak_max_live_len": 706,
+   "busy_s": 123.30393249541521,
+   "span_s": 123.30393249541521,
+   "live": {
+    "frac_mean_busy": 0.06416711965422614,
+    "frac_mean_span": 0.06416711965422614,
+    "frac_peak": 0.16162109375,
+    "bytes_peak": 390463488,
+    "bytes_mean_busy": 155022570.2212988
+   },
+   "held": {
+    "frac_mean_busy": 0.31979267002413836,
+    "frac_mean_span": 0.31979267002413836,
+    "frac_peak": 0.62371826171875,
+    "bytes_peak": 1506852864,
+    "bytes_mean_busy": 772593220.830484
+   },
+   "dense": {
+    "frac_mean_busy": 0.12073711934221046,
+    "frac_mean_span": 0.12073711934221046,
+    "frac_peak": 0.4013671875,
+    "bytes_peak": 969670656,
+    "bytes_mean_busy": 291691113.18077415
+   },
+   "workspace_peak_bytes": 830574592
+  },
+  "sat_static_B32_s2": {
+   "scheduler": "static",
+   "rate": null,
+   "seed": 2,
+   "reserved_bytes": 2415919104,
+   "measured_alloc_bytes": 2415919104,
+   "reserved_matches_measured": true,
+   "bytes_per_slot": 75497472,
+   "mean_live_tokens_per_live_request": 199.33882780061177,
+   "mean_live_len_share_of_T_max": 0.19466682402403493,
+   "peak_max_live_len": 895,
+   "busy_s": 117.7512232735753,
+   "span_s": 117.7512232735753,
+   "live": {
+    "frac_mean_busy": 0.06602341207977114,
+    "frac_mean_span": 0.06602341207977114,
+    "frac_peak": 0.163970947265625,
+    "bytes_peak": 396140544,
+    "bytes_mean_busy": 159507222.55478346
+   },
+   "held": {
+    "frac_mean_busy": 0.3136695892156988,
+    "frac_mean_span": 0.3136695892156988,
+    "frac_peak": 0.623687744140625,
+    "bytes_peak": 1506779136,
+    "bytes_mean_busy": 757800352.9300392
+   },
+   "dense": {
+    "frac_mean_busy": 0.12492760923794842,
+    "frac_mean_span": 0.12492760923794842,
+    "frac_peak": 0.408203125,
+    "bytes_peak": 986185728,
+    "bytes_mean_busy": 301814997.7750065
+   },
+   "workspace_peak_bytes": 830574592
+  }
+ },
+ "card": {
+  "total_bytes": 47697690624,
+  "free_before_model_bytes": 47365488640,
+  "context_and_other_bytes": 332201984,
+  "model_bytes": 552298496,
+  "workspace_peak_bytes_B32": 830574592,
+  "bytes_per_slot": 75497472,
+  "available_for_cache_bytes": 45982615552,
+  "slots_that_fit": 609,
+  "formula": "slots = floor((free_before_model - model - peak step workspace at B=32) / bytes_per_slot)",
+  "mean_live_tokens_per_live_request_range": [
+   198.0448473583831,
+   218.07797186558508
+  ],
+  "share_of_reservation_filled_if_all_slots_busy": [
+   0.193403171248421,
+   0.21296676939998543
+  ],
+  "dense_requests_that_would_fit_at_mean_len": [
+   2859,
+   3149
+  ],
+  "note": "workspace measured at 32 slots; at hundreds of slots the decode logits ([hi, 50257] fp32) and scores grow with hi, so the slot count is an upper estimate"
+ }
+}

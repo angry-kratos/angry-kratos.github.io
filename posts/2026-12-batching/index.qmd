@@ -1,0 +1,347 @@
+---
+title: "2.8× the Tokens, a Worse p95"
+subtitle: "I put static and continuous batching on my from-scratch GPT-2 and measured both the way a serving system is measured. Continuous batching wins, but not on every axis."
+description: "A from-scratch batching engine for GPT-2 on one A40: a preallocated padded KV cache, per-step admit and evict, a token-for-token test against batch-of-one, and what static and continuous batching each cost in throughput, time to first token, time per token and memory."
+author: "Akarsh Jha"
+date: "2026-12-23"
+categories: [inference, batching, serving, kv-cache, gpt-2]
+image: figures/fig-timeline.png
+resources:
+  - widgets/*
+format:
+  html:
+    toc: true
+    css: widgets/widgets.css
+---
+
+::: {.callout-note appearance="simple"}
+## The short version
+
+- On my GPT-2 small, one decode step costs **5.16 ms for 1 request and 5.46 ms for 32**. Batching is almost free, so throughput is set by how many rows of the batch are doing useful work.
+- **Static batching** keeps a batch until its longest request finishes. **71%** of the rows it computed belonged to requests that were already done. It tops out at **1,598 tokens/s**.
+- **Continuous batching** swaps a finished request for a waiting one at every step. Same engine, same GPU: **4,479 tokens/s**, 2.8× static and 22.6× serving one request at a time.
+- Time to first token is where static batching hurts. At 11 requests/s, which both schedulers can sustain, the median wait is **1.63 s** for static and **9 ms** for continuous.
+- Continuous batching loses on one axis: **p95 time per token is worse at every load** (6.6 to 7.4 ms against about 6.0 ms). Each admission pauses every running request for one prefill.
+- The preallocated cache reserves 1,024 tokens per slot. At full load only **20%** of it holds live data. That waste is the reason paged caches exist.
+:::
+
+## The question
+
+In [post 1](/posts/2026-10-kv-cache/) I built GPT-2 from scratch and gave it a KV cache. It served exactly one request at a time. A real serving system has many users at once, and it has to decide, at every step, whose tokens the GPU computes next. That decision is the *scheduler*.
+
+Every explanation I'd read says continuous batching is better than static batching. I wanted to know how much better, on which measurements, and what it costs. So I built both on top of post 1's model and measured them.
+
+The setup carries over from the earlier posts:
+
+| | |
+|---|---|
+| Model | GPT-2 small (124M), written from scratch, pretrained weights |
+| GPU | one NVIDIA A40 |
+| Precision | fp32, TF32 off |
+| Decoding | greedy, hand-written attention, no `torch.compile` |
+| Requests | prompts cut from *Pride and Prejudice*; prompt length median 95 tokens (16 to 384); output length median about 95 tokens, mean 128 (8 to 512) |
+| Arrivals | Poisson: requests arrive at random times with a fixed average rate, whether or not the server is ready |
+
+Each request asks for a fixed number of output tokens, like a `max_tokens` limit. The lengths vary a lot on purpose. Real requests do, and that spread turns out to decide almost everything below.
+
+::: {.callout-tip collapse="true"}
+## The four words this post leans on
+
+- **Prefill**: the first forward pass of a request. The whole prompt goes in at once, the cache is filled, and the first output token comes out.
+- **Decode step**: one forward pass that produces one new token for every request in the batch.
+- **TTFT** (time to first token): from the moment a request arrives to its first output token. It includes any time spent waiting in a queue.
+- **TPOT** (time per output token): for one request, the time from its first token to its last, divided by the number of tokens in between. It says how fast the text streams once it has started.
+
+**p95** means the 95th percentile: 95% of requests did better than this, 5% did worse.
+:::
+
+## Clue 1: a step costs the same for 1 request or 32
+
+Post 1 ended on a puzzle. A cached decode step took 4.95 ms at every context length, and its arithmetic would take about 8 µs at the GPU's peak rate. Something other than math sets the cost of a step.
+
+If that is true, it makes a prediction: adding more requests to the step should cost almost nothing, because the fixed cost is paid once per step, not once per request. So I timed one decode step at batch sizes from 1 to 64.
+
+![Time for one decode step against the number of requests in it, at four context lengths. Median of 30 repeats.](figures/fig1.png){#fig-step fig-alt="Line chart of decode step time against batch size from 1 to 64 for context lengths 64, 256, 512 and 1000 tokens. All four lines stay between 5.1 and 5.5 ms up to batch 16. At batch 32 only the 1000-token line rises, to 6.6 ms. At batch 64 the lines spread: 5.8 ms at 64 and 256 tokens, 7.4 ms at 512 and 11.6 ms at 1000."}
+
+| Context | Batch 1 | Batch 8 | Batch 32 | Batch 64 |
+|---|---|---|---|---|
+| 64 tokens | 5.14 ms | 5.43 ms | 5.45 ms | 5.77 ms |
+| 256 tokens | 5.16 ms | 5.45 ms | 5.46 ms | 5.81 ms |
+| 512 tokens | 5.16 ms | 5.45 ms | 5.46 ms | 7.40 ms |
+| 1,000 tokens | 5.15 ms | 5.45 ms | 6.62 ms | 11.61 ms |
+
+The prediction holds. At 256 tokens of context, a step for 32 requests costs **1.06×** a step for one. Thirty-two times the tokens for 6% more time. Only at the far corner, 64 requests with 1,000 tokens of context each, does the arithmetic finally show up.
+
+This is the fact the rest of the post stands on. If a step costs about 5.5 ms no matter how many rows are in it, then **the only thing that matters is how many of those rows are producing a token someone is waiting for.**
+
+Prefill is different, because it processes a whole prompt:
+
+| Prompt length | 1 request | 8 requests | 32 requests |
+|---|---|---|---|
+| 16 tokens | 5.6 ms | 5.9 ms | 8.2 ms |
+| 96 tokens | 5.6 ms | 11.7 ms | 43.0 ms |
+| 384 tokens | 8.2 ms | 52.4 ms | 194.1 ms |
+
+One typical prompt costs about the same as one decode step. Thirty-two long prompts together cost 194 ms. Hold on to both numbers.
+
+## The engine: slots, lengths and two rules
+
+To batch requests I had to change how the cache is stored. Post 1's cache grew by `torch.cat` at every token, which reallocates the whole thing each step. That can't work for many requests of different lengths that come and go.
+
+The new cache is allocated once and never resized:
+
+```python
+# K and V: [n_layer, n_slots, n_head, T_max, head_dim], allocated once
+# lengths: [n_slots], how many tokens of each slot are live
+```
+
+A **slot** is one row of the cache, with room for `T_max = 1,024` tokens. A request owns one slot from the moment it is admitted until it is evicted. Each slot costs 72 MiB (post 1's 72 KiB per token, times 1,024), whether the request in it has 20 tokens or 1,000.
+
+Every request in the batch is at a different position in its own text. So a decode step does three things per row that a batch-of-one step never had to:
+
+```python
+pos = cache.lengths[:hi]                        # each row's own position
+x = wte(tokens) + wpe(pos)                      # position embedding per row
+
+K[rows, :, pos] = k[:, :, 0]                    # write new k at column lengths[b] of row b
+V[rows, :, pos] = v[:, :, 0]
+
+hidden = cols[:max_len][None, :] > pos[:, None] # per row: columns past its own length
+score = q @ K[:hi, :, :max_len].transpose(-1, -2) / head_dim**0.5
+score = score.masked_fill(hidden[:, None, None, :], float("-inf"))
+```
+
+The mask on the last line matters most. When a request leaves, its keys and values stay in the slot as stale data. The next request in that slot must never see them, and the only thing stopping it is that mask.
+
+Prefill for a group of new requests pads the prompts on the right to the longest one. With a causal mask, a real token only looks at earlier positions, and those are all real tokens of its own prompt. So right padding needs no extra mask at all.
+
+Stripped of their bookkeeping, the two schedulers are a few lines each. **Static batching:**
+
+```python
+batch = take_up_to(B, waiting)        # whoever is waiting, in arrival order
+prefill(batch)
+while not all(r.done for r in batch):
+    decode()                          # finished rows keep being computed
+evict(batch)                          # nobody new gets in until here
+```
+
+**Continuous batching:**
+
+```python
+while requests_remain:
+    evict(finished)                   # right after the step that finished them
+    if waiting and free_slots:
+        prefill(admit(waiting, free_slots))
+    decode()                          # one token for every running request
+```
+
+That is the entire difference. Static decides once per batch. Continuous decides once per step.
+
+Here are the same 48 requests going through both, on 8 slots, measured on the A40. Press play, or drag the slider:
+
+```{=html}
+<div class="tm-widget bt-widget"><div id="bt-timeline"></div></div>
+<script src="widgets/slot-timeline.js"></script>
+```
+
+In the top panel, the hatched bars are requests that have finished but whose rows are still being computed, because the batch isn't done. The grey strip above is the queue: requests that have arrived and can't get in. In the bottom panel a slot is refilled the moment it frees up, and the queue never builds. In this small run static batching made requests wait 2.00 s on average for their first token and finished everything at 11.3 s. Continuous batching: 8.5 ms and 8.0 s.
+
+::: {.callout-tip collapse="true"}
+## How time is measured
+
+The engine keeps its own clock. Every prefill and every decode step is timed with `time.perf_counter()` after a `torch.cuda.synchronize()`, including the Python bookkeeping between steps, and that time is added to the clock. When nothing is running and nothing is waiting, the clock jumps to the next arrival. A token counts as delivered at the end of the step that produced it.
+
+So every number below is real GPU and Python time from this engine. It leaves out what a real server adds on top: the network, tokenizing text, and streaming bytes to a client.
+:::
+
+## Before any timing: the same tokens as batch-of-one
+
+Post 1 taught me that a wrong value in the right shape never crashes. A batching engine has many more places for that to happen: a row reading another row's cache, a reused slot leaking the last request's keys, a pad token being attended to. So before timing anything, every request served by the engine had to produce exactly the tokens that post 1's unbatched `generate_cached` produces for the same prompt, alone.
+
+| Test | Static | Continuous |
+|---|---|---|
+| fp32, 200 requests, 24,147 tokens | 200 / 200 identical | 200 / 200 identical |
+| fp64, 60 requests, 7,513 tokens | 60 / 60 identical | 60 / 60 identical |
+| Largest logit difference from batch-of-one (fp32) | 0.012 | 0.009 |
+| Largest logit difference from batch-of-one (fp64) | 2.8 × 10⁻¹¹ | 3.3 × 10⁻¹¹ |
+
+Post 1 also taught me to ask what kind of error a test could even catch. So the test ran under a real arrival trace, not a tidy batch. In the continuous run there were 193 admissions while other requests were mid-generation, 199 evictions while others kept going, 184 slots reused by a later request (92 of them by a shorter prompt than the previous occupant's), and 2,136 decode steps with an empty slot in the middle of the batch.
+
+One more check targets the stale data directly. The same 40 requests ran twice: once on a cache full of zeros, once on a cache filled with large garbage values. The logits were **bit-identical**. Nothing ever reads past a row's length.
+
+### What "identical" does and doesn't mean
+
+The fp32 logits are not bit-identical to batch-of-one. They differ by up to 0.012, because a batched matrix multiply adds numbers in a different order than an unbatched one, and floating-point addition depends on order. The fp64 run is the proof that this is rounding and not a bug: the same code in double precision agrees to 3 × 10⁻¹¹.
+
+Rounding can still change an output. Greedy decoding picks the largest logit, and if the top two are closer together than the rounding error, the pick can flip. It didn't happen in the 200-request test. Across the benchmark runs I compared 37,500 request outputs between runs of the same trace, and **2 differed**. In one, the top two logits at the point of divergence were exactly equal in fp32. In the other they were 2.3 × 10⁻⁵ apart. From that token on, the two runs wrote different text.
+
+So the honest statement is this: batched generation equals batch-of-one generation up to floating-point rounding, and rounding flips a token about once in tens of thousands of requests here.
+
+::: {.callout-warning collapse="true"}
+## A PyTorch bug the float64 test ran into
+
+The float64 test first failed in a way that had nothing to do with batching. In PyTorch 2.5.1 on this GPU, `torch.softmax` on a float64 CUDA tensor returns wrong values (NaN) for some input widths. A probe of every width from 1 to 1,024 found between 225 and 240 bad widths depending on the run, all of them odd and all 513 or larger. float32 is correct at every width, so the engine and every timing in this post are unaffected. The float64 test replaces softmax with the same math written out in plain operations, for the reference and the engine alike. I haven't checked whether newer PyTorch versions still have this.
+:::
+
+## The core chart: throughput against p95 TPOT
+
+Now the comparison. Both schedulers get 32 slots and the same 1,500 requests. First I measured **saturation**: every request is available at time zero, so the engine is never short of work. That gives each scheduler's capacity.
+
+| | Batch-of-one | Static | Continuous |
+|---|---|---|---|
+| Output tokens/s | 198 | 1,598 | 4,479 |
+| Requests/s | 1.6 | 12.5 | 35.0 |
+| Against batch-of-one | 1× | 8.1× | 22.6× |
+
+Then three Poisson arrival rates, set before the runs at about 30%, 60% and 90% of continuous batching's capacity: **11, 21 and 32 requests/s**. Each configuration ran with three seeds; the numbers are means.
+
+![Throughput against p95 time per output token for both schedulers at three arrival rates, plus saturation. Mean of 3 seeds; bars show the range.](figures/fig2.png){#fig-core fig-alt="Scatter chart of throughput on the x axis against p95 time per output token on the y axis. Batch-of-one sits at 198 tokens per second and 5.1 ms. Static batching's points cluster between 1,341 and 1,598 tokens per second at 5.5 to 6.0 ms, with the 21 and 32 requests per second points labelled queue grows. Continuous batching's points run from 1,363 tokens per second at 6.6 ms through 2,552 at 7.2 ms and 3,808 at 7.4 ms to 4,479 at 7.7 ms at saturation."}
+
+| Arrival rate | Scheduler | Tokens/s | p95 TPOT | Kept up? |
+|---|---|---|---|---|
+| 11 req/s | static | 1,341 | 6.05 ms | yes |
+| 11 req/s | continuous | 1,363 | 6.59 ms | yes |
+| 21 req/s | static | 1,538 | 6.00 ms | **no** |
+| 21 req/s | continuous | 2,552 | 7.15 ms | yes |
+| 32 req/s | static | 1,563 | 5.89 ms | **no** |
+| 32 req/s | continuous | 3,808 | 7.37 ms | yes |
+
+Two things stand out in @fig-core.
+
+**Static batching hits a wall at about 1,600 tokens/s.** Offer it 21 or 32 requests/s and its throughput doesn't move. The extra requests just pile up in the queue. Continuous batching follows the offered load all the way to 3,808 tokens/s.
+
+**Static batching has the better p95 TPOT at every rate.** Lower on this chart is better, and the orange points are below the blue ones. That is not what "continuous batching is better" suggests, and it takes two more figures to explain.
+
+## Where static batching's capacity goes
+
+A step costs about 5.5 ms for all 32 rows. If all 32 rows produced a wanted token every step, the engine would deliver 32 / 5.5 ms ≈ 5,800 tokens/s. Static batching delivers 1,598. Where did the rest go?
+
+A static batch runs until its *longest* request finishes. Output lengths here average 128 tokens but go up to 512. So most of the batch finishes early and then sits there, still being computed, waiting for the longest one.
+
+| At saturation | Static | Continuous |
+|---|---|---|
+| Rows computed per decode step | 31.9 | 31.6 |
+| Rows producing a wanted token | **9.3** | **30.3** |
+| Computed rows that belonged to finished requests | **70.9%** | 0% |
+| Computed rows that were empty | 0% | 4.4% |
+
+Both schedulers compute about 32 rows per step. Static batching gets 9.3 useful tokens out of them. Continuous batching gets 30.3.
+
+The arithmetic closes for both. Static: 9.3 rows / 5.48 ms, minus the 6% of time spent in prefill, is 1,590 tokens/s; measured 1,598. Continuous: 30.3 rows / 5.48 ms, minus 19% of time in prefill, is 4,490; measured 4,479.
+
+**The 2.8× is not a property of the schedulers alone. It is the ratio between the longest output in a batch and the average one.** If every request asked for the same number of tokens, static batching would waste nothing on finished rows.
+
+## TTFT: where static batching really hurts
+
+Throughput is the server's number. The user's number is how long they wait for the first token.
+
+![Median and p95 time to first token against arrival rate, log scale. Dotted lines mark each scheduler's capacity.](figures/fig3.png){#fig-ttft fig-alt="Line chart on a log scale of time to first token against arrival rate. Static batching's median rises from 1.6 seconds at 11 requests per second to 27 seconds at 21 and 39 seconds at 32, with p95 from 3.3 to 48 to 70 seconds. Continuous batching's median stays near 0.01 seconds at all three rates, and its p95 goes from 0.014 to 0.017 to 0.33 seconds. Dotted vertical lines mark capacity: batch-of-one 1.6, static 12.5, continuous 35.0 requests per second."}
+
+| Arrival rate | Static: median / p95 TTFT | Continuous: median / p95 TTFT |
+|---|---|---|
+| 11 req/s | 1.63 s / 3.33 s | 9 ms / 14 ms |
+| 21 req/s | 26.7 s / 48.1 s | 10 ms / 17 ms |
+| 32 req/s | 38.8 s / 70.0 s | 11 ms / 334 ms |
+
+Look at the first row. At 11 requests/s **both** schedulers keep up, and both deliver the same throughput. On the core chart those two points sit almost on top of each other on the x axis. But a user of the static scheduler waits 1.63 s for the first token, and a user of the continuous one waits 9 ms. That's about 175×, at a load static batching can handle.
+
+The reason is in the scheduler's five lines. A request that arrives while a batch is running waits for that whole batch, and a batch lasts as long as its longest member: about 2.5 s on average here. Under continuous batching the same request waits for the current 5.5 ms step to end, then gets its own prefill.
+
+Above 12.5 requests/s the static numbers stop being a property of the scheduler at all. Requests arrive faster than they are served, so the queue grows for as long as the run lasts: 615 to 679 requests were waiting when the last one arrived at 21 req/s, and 891 to 958 at 32 req/s. A longer run would show longer waits. Those rows are "does not keep up", not steady-state latencies.
+
+Continuous batching's p95 TTFT does rise at 32 requests/s, to 334 ms (233 to 530 ms across seeds). At 91% of capacity, all 32 slots are sometimes full, and a new request has to wait for one to free up.
+
+## Why continuous batching has the worse p95 TPOT
+
+Now the surprise from the core chart. Per-request TPOT is an average, so I looked at every individual gap between two consecutive tokens of the same request.
+
+![Every gap between consecutive tokens at 21 requests/s, three seeds pooled, log scales. For continuous batching the gaps are split by whether a prefill step landed inside the gap.](figures/fig4.png){#fig-gaps fig-alt="Two histograms of inter-token gaps on log axes. Static batching: 571,564 gaps, nearly all between 5.4 and 6.2 ms, p95 6.0 ms, p99 6.1 ms, none containing a prefill. Continuous batching: the same number of gaps in two separate humps, one at 5.4 to 6.2 ms for gaps with no prefill inside and one at 11 to 14 ms for the 12.5% of gaps with a prefill inside; p95 11.8 ms and p99 13.5 ms."}
+
+Continuous batching's gaps come in two separate humps, and nothing in between:
+
+| At 21 req/s | Share of gaps | Median gap | p95 gap |
+|---|---|---|---|
+| No prefill inside the gap | 87.5% | 5.8 ms | 6.1 ms |
+| A prefill landed inside the gap | 12.5% | 11.8 ms | 13.9 ms |
+
+**Every time a new request is admitted, every running request waits through its prefill.** Clue 1 said one typical prefill costs about one decode step. So an admission doubles one gap for everyone, from about 5.8 ms to about 11.8 ms. Of the gaps above the 95th percentile, 99.9% or more have a prefill inside them, at every arrival rate. The tail is made of nothing else.
+
+It also explains why the blue line in @fig-core slopes upward. More arrivals per second means more prefills per second: 6% of gaps contain one at 11 req/s, 12.5% at 21 and 19% at 32.
+
+Static batching has no such gaps, because nobody is admitted while a batch is running. Its requests pay for admission with a long wait before the first token instead. The two schedulers place the cost of admission on different measurements: static puts it on TTFT, where it grows without limit, and continuous puts it on TPOT, where it is about 6 ms per admission.
+
+That's a good trade here, but it isn't free, and it gets worse with long prompts. One 384-token prompt takes 8.2 ms to prefill. Thirty-two of them take 194 ms, and in a system like this one every running stream would freeze for that long.
+
+## Memory: the cache is mostly empty
+
+The last measurement is the one the cache design forces. Every slot reserves room for 1,024 tokens. With 32 slots that is 2,415,919,104 bytes, 2.25 GiB, allocated at start-up. (PyTorch's own count of the allocation matches that to the byte.) How much of it ever holds live keys and values?
+
+![Live keys and values against the reserved cache over time at 21 requests/s, seed 0. The grey line is what padding every live request to the longest live one would need.](figures/fig5.png){#fig-mem fig-alt="Two area charts of KV cache memory over time against a flat dashed line at 2.25 GiB reserved. Static batching: live data stays below about 0.4 GiB in repeating sawtooth batches, averaging 6.2% of the reservation, with a lighter held area reaching about 1.3 GiB for finished rows still in the batch. Continuous batching: live data hovers around 0.25 GiB, averaging 10.9% with a peak of 24.1%, and the dense rectangle line sits two to three times higher."}
+
+| Share of the 2.25 GiB that holds live data | Mean | Peak |
+|---|---|---|
+| Continuous, 11 req/s | 5.5% | 16.5% |
+| Continuous, 21 req/s | 11.1% | 23.2% |
+| Continuous, 32 req/s | 17.2% | 27.2% |
+| Continuous, saturation | **20.2%** | 27.9% |
+| Static, saturation | 6.4% | 16.9% |
+
+Even with every slot busy, **four-fifths of the cache is reserved and empty.** The cause is simple. A request in flight holds about 217 tokens on average, and its slot has room for 1,024.
+
+I can't just make the slots smaller, because any one request might need the full 1,024, and I don't know which one when it arrives. I also checked the middle option: pad every live request only as far as the longest one currently live. That's the grey line in @fig-mem. At saturation it still needs 49.7% of the reservation, 2.5× the live data, because one long request sets the width for everyone.
+
+Scaled to the whole card: after the model and working memory, the A40 has room for about 609 of these slots. (That's an upper estimate; working memory grows with batch size.) Those 609 slots would be about 20% full. Stored without the padding, the same memory would hold roughly 2,900 to 3,100 requests of these lengths.
+
+**The preallocated padded cache makes scheduling simple and pays for it with about 5× the memory.** The fix is to stop giving each request one fixed row, and hand out small blocks of cache as a request grows. That is a paged KV cache, and it's the next post.
+
+## What I haven't verified yet
+
+::: {.callout-warning appearance="simple" icon=false}
+1. **Decode steps come in two speeds.** Inside serving runs, steps take either about 5.5 ms or about 6.0 ms, and the mix changes from run to run (a repeat of one run had 21% slow steps against 50%). Turning off Python's garbage collector, changing the allocator settings and pinning the process to a CPU node made no difference, and a bare loop of 3,000 steps never shows it. I don't know the cause. It moves TPOT by about 0.25 ms between runs and changes no ordering in this post.
+2. **One saturation run had a 4-second burst of slow steps** (7 to 9 ms). A repeat of the same run did not. I kept the original; it is the tall range bar on the continuous saturation point in @fig-core.
+3. **Folding prefill into the decode step.** In this engine a prefill is its own forward pass, so it stalls everyone. Since a step costs about the same for 1 row or 32, running new prompts in the *same* pass as the decode rows might make admission nearly free. I haven't built it, so that is a guess.
+4. **The floor itself.** That a step costs the same for 1 or 32 requests fits post 1's suspect, fixed per-step overhead. It is more evidence, but still not a profile.
+5. **Scope.** A 124M model is limited by overhead, not arithmetic. A bigger model puts real math behind every row, batching stops being free, and these ratios will move. The 2.8× also depends on how spread out the output lengths are.
+:::
+
+::: {.callout-tip collapse="true"}
+## Go deeper: other batch sizes, and making static batching wait
+
+One seed each, at 21 requests/s.
+
+| Slots | Scheduler | Tokens/s | Median TTFT | p95 TPOT | Kept up? |
+|---|---|---|---|---|---|
+| 8 | static | 579 | 132.9 s | 5.36 ms | no |
+| 16 | static | 921 | 69.9 s | 5.39 ms | no |
+| 64 | static | 1,765 | 15.0 s | 7.71 ms | no |
+| 8 | continuous | 1,394 | 31.5 s | 5.89 ms | no |
+| 16 | continuous | 2,520 | 0.37 s | 6.37 ms | yes |
+| 64 | continuous | 2,522 | 9 ms | 7.18 ms | yes |
+
+Continuous batching keeps up with 16 slots at a load static batching can't handle with 64.
+
+Static batching usually comes with a timer: wait up to some milliseconds for the batch to fill before starting. I tried 50 ms and 200 ms at all three rates. TTFT changed by less than 4% and throughput by less than 2%. At these loads the batches already fill to 26 to 32 requests on their own, so there is nothing for the timer to wait for.
+:::
+
+## What I'd tell myself before starting
+
+1. **Measure what a step costs first.** Everything else followed from one table: 5.16 ms for 1 request, 5.46 ms for 32.
+2. **Count useful rows, not rows.** Both schedulers computed 32 rows per step. One got 9.3 tokens out of them and the other 30.3.
+3. **Throughput hides the user.** At 11 requests/s the two schedulers have the same throughput and a 175× difference in time to first token.
+4. **Look at the gaps, not only the average.** TPOT said continuous batching was 10 to 25% slower per token. The gap histogram said why: two humps, and the second one is all prefill.
+5. **"Identical" needs a tolerance and a reason.** Batched fp32 output matched batch-of-one in 200 of 200 requests, and still flipped 2 of 37,500 at exact ties.
+6. **A simple cache layout is paid for in memory.** One fixed row per request left 80% of the cache empty at full load.
+
+## Reproduce it
+
+All code and raw results are in [`code/batching/`](https://github.com/angry-kratos/angry-kratos.github.io/tree/main/code/batching). PyTorch 2.5.1, CUDA 12.1, one A40.
+
+| File | What it does |
+|---|---|
+| `model.py` | post 1's GPT-2, unchanged, plus the two slot-based forward passes |
+| `engine.py` | the padded cache, both schedulers, the clock and the logs |
+| `workload.py` | request traces from one seed |
+| `test_equivalence.py` | the token-for-token test against batch-of-one |
+| `bench_step.py` | step and prefill timings |
+| `run_serving.py` | saturation, the three arrival rates, the sensitivity runs |
+| `plots.py`, `timeline_run.py`, `plot_timeline.py` | the figures and the timeline data |

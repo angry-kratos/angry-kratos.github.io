@@ -1,0 +1,192 @@
+{
+ "pairs": [
+  {
+   "reference": "sat_static_B32_s2",
+   "run": "check_sat_continuous_B32_s2_rerun",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate11_static_B32_s0",
+   "run": "e4_rate11_static_B32_w200_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate11_static_B32_s0",
+   "run": "e4_rate11_static_B32_w50_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s0",
+   "run": "e4_rate21_continuous_B16_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s0",
+   "run": "e4_rate21_continuous_B64_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s0",
+   "run": "e4_rate21_continuous_B8_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s0",
+   "run": "e4_rate21_static_B16_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s0",
+   "run": "e4_rate21_static_B32_w200_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s0",
+   "run": "e4_rate21_static_B32_w50_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s0",
+   "run": "e4_rate21_static_B64_s0",
+   "n_requests": 1500,
+   "n_mismatch": 1
+  },
+  {
+   "reference": "rate21_static_B32_s0",
+   "run": "e4_rate21_static_B8_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate32_static_B32_s0",
+   "run": "e4_rate32_static_B32_w200_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate32_static_B32_s0",
+   "run": "e4_rate32_static_B32_w50_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate11_static_B32_s0",
+   "run": "rate11_continuous_B32_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate11_static_B32_s1",
+   "run": "rate11_continuous_B32_s1",
+   "n_requests": 1500,
+   "n_mismatch": 1
+  },
+  {
+   "reference": "rate11_static_B32_s2",
+   "run": "rate11_continuous_B32_s2",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s0",
+   "run": "rate21_continuous_B32_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s1",
+   "run": "rate21_continuous_B32_s1",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate21_static_B32_s2",
+   "run": "rate21_continuous_B32_s2",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate32_static_B32_s0",
+   "run": "rate32_continuous_B32_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate32_static_B32_s1",
+   "run": "rate32_continuous_B32_s1",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "rate32_static_B32_s2",
+   "run": "rate32_continuous_B32_s2",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "sat_static_B32_s0",
+   "run": "sat_continuous_B32_s0",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "sat_static_B32_s1",
+   "run": "sat_continuous_B32_s1",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  },
+  {
+   "reference": "sat_static_B32_s2",
+   "run": "sat_continuous_B32_s2",
+   "n_requests": 1500,
+   "n_mismatch": 0
+  }
+ ],
+ "mismatches": [
+  {
+   "runs": [
+    "rate21_static_B32_s0",
+    "e4_rate21_static_B64_s0"
+   ],
+   "rid": 370,
+   "prompt_len": 119,
+   "max_new_tokens": 54,
+   "agrees_with_reference": [
+    "rate21_static_B32_s0"
+   ],
+   "ref_min_gap": 2.288818359375e-05,
+   "ref_min_gap_pos": 17,
+   "ref_median_gap": 0.8118896484375,
+   "divergence_pos": 17,
+   "ref_gap_at_divergence": 2.288818359375e-05
+  },
+  {
+   "runs": [
+    "rate11_static_B32_s1",
+    "rate11_continuous_B32_s1"
+   ],
+   "rid": 250,
+   "prompt_len": 78,
+   "max_new_tokens": 93,
+   "agrees_with_reference": [
+    "rate11_static_B32_s1"
+   ],
+   "ref_min_gap": 0.0,
+   "ref_min_gap_pos": 17,
+   "ref_median_gap": 1.5461158752441406,
+   "divergence_pos": 17,
+   "ref_gap_at_divergence": 0.0
+  }
+ ],
+ "total_compared": 37500,
+ "total_mismatch": 2
+}

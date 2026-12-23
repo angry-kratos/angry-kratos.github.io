@@ -1,0 +1,5 @@
+# prompt text downloaded on the server by `python workload.py --fetch` (source and hash in workload.py / results)
+data/
+__pycache__/
+# full step logs, token times and the smoke-test runs (large; regenerate with run_serving.py)
+results/raw/
